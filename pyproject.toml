@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plasmolite"
+version = "0.1.0"
+description = "PlasmoLite: offline, phone-first malaria thick-smear microscopy assistant (research prototype, not a medical device)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+# Runtime deps are kept minimal on purpose: they are all preinstalled on Kaggle images.
+dependencies = [
+  "numpy>=1.26",
+  "pillow>=10",
+  "pyyaml>=6",
+  "torch>=2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "nbformat>=5.9", "nbclient>=0.10", "ipykernel>=6", "matplotlib>=3.8",
+       "onnx>=1.16", "onnxruntime>=1.18", "onnxconverter-common>=1.16"]
+export = ["onnx>=1.16", "onnxruntime>=1.18", "onnxconverter-common>=1.16"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tools"]
+addopts = "-q"
+markers = ["slow: slower end-to-end tests (synthetic data only)"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+src = ["src", "tools", "tests"]
+extend-exclude = [".scratch", ".venv", "kaggle/kernels"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E731", "B008", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/*" = ["E402"]   # scripts add src/ to the path before importing it

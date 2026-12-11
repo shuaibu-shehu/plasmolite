@@ -1,0 +1,31 @@
+# everything the pipeline produces: downloaded outputs, analyses, tables and figures
+/results/
+# generated Kaggle notebooks and their metadata (tools/build_notebook.py)
+/kaggle/
+
+# data, weights and exported models
+data/raw/
+data/processed/
+data/synthetic/
+*.npz
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.bin
+
+# local environments and scratch
+.venv/
+.scratch/
+.work/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# credentials
+kaggle.json
+access_token
+.env
+*.key

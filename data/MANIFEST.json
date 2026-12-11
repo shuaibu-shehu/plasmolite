@@ -1,0 +1,212 @@
+{
+  "_note": "Dataset registry; see docs/REPRODUCING.md. The Kaggle copies are public mirrors (not uploaded by us). No images are stored in this repository.",
+  "datasets": [
+    {
+      "name": "NLM thick smears: P. falciparum 150 patients (ThickBloodSmears_150)",
+      "source": "https://data.lhncbc.nlm.nih.gov/public/Malaria/Thick_Smears_150/index.html",
+      "kaggle_slug": "prasannajagannath/nih-thick-blood-smear-dataset",
+      "license": "Creative Commons Attribution (per ReadMe_new_2021.docx; version not stated). Kaggle page: unknown.",
+      "citation": "Yang F. et al., Deep learning for smartphone-based malaria parasite detection in thick blood smears, IEEE JBHI 24(5):1427-1438, 2020",
+      "download_date": "2026-11-10 (listed via Kaggle API; attached at run time)",
+      "archive_sha256": "n/a (attached Kaggle dataset; per-file listing saved at audit time)",
+      "n_images": 1883,
+      "n_annotated_images": 1830,
+      "n_patients": 150,
+      "sites": [
+        "BD: Chittagong Medical College Hospital"
+      ],
+      "device": "Samsung SM-G930F, 4032x3024, EXIF orientation 6",
+      "magnification": "100x, through the eyepiece (Kassim et al. 2021)",
+      "smear": "thick",
+      "annotations": "parasite + WBC, circle or point, one expert reader (MORU)",
+      "known_issues": [
+        "annotation stops after 200 WBC: 53 images without GT are not negatives",
+        "labels in raw frame: never apply EXIF rotation",
+        "16 P. falciparum folders share 7 sample codes (1542, CS39, CT12, R3, US14, US27, UT6); folders sharing a code are kept in one leakage group (whether a code identifies a person is undocumented)"
+      ],
+      "leakage_groups_v2": 141
+    },
+    {
+      "name": "NLM thick smears: P. vivax 150 patients (NIH-NLM-ThickBloodSmearsPV)",
+      "source": "https://data.lhncbc.nlm.nih.gov/public/Malaria/",
+      "kaggle_slug": "prasannajagannath/nih-thick-blood-smear-dataset",
+      "license": "Creative Commons Attribution (per ReadMe.docx; version not stated)",
+      "citation": "Kassim Y.M., Yang F., Yu H., Maude R.J., Jaeger S., Diagnosing malaria patients with Plasmodium falciparum and vivax using deep learning for thick smear images, Diagnostics 11(11):1994, 2021, doi:10.3390/diagnostics11111994",
+      "n_images": 3014,
+      "n_patients": 150,
+      "sites": [
+        "BD"
+      ],
+      "smear": "thick",
+      "annotations": "parasite circles only (no WBC)",
+      "known_issues": [
+        "1,210 annotation file names drop the image-stem underscore",
+        "ReadMe text says P. falciparum (copy error)"
+      ],
+      "leakage_groups_v2": 150
+    },
+    {
+      "name": "NLM thick smears: uninfected 50 patients (NIH-NLM-ThickBloodSmearsU)",
+      "source": "https://data.lhncbc.nlm.nih.gov/public/Malaria/",
+      "kaggle_slug": "prasannajagannath/nih-thick-blood-smear-dataset",
+      "license": "Creative Commons Attribution (per ReadMe.docx; version not stated)",
+      "citation": "Kassim Y.M. et al., Diagnostics 11(11):1994, 2021, doi:10.3390/diagnostics11111994",
+      "n_images": 1141,
+      "n_patients": 50,
+      "sites": [
+        "BD"
+      ],
+      "smear": "thick",
+      "annotations": "WBC points",
+      "known_issues": [
+        "100 orphan annotation files; duplicate annotation copy in numbered sub-folders (ignored)"
+      ],
+      "leakage_groups_v2": 50
+    },
+    {
+      "name": "Lacuna Malaria Detection Challenge (Zindi), Uganda thick smears",
+      "source": "https://zindi.africa/competitions/lacuna-malaria-detection-challenge",
+      "kaggle_slug": "rajsahu2004/lacuna-malaria-detection-dataset",
+      "license": "CC BY-SA 4.0 (Zindi rules). Kaggle mirror states CC0-1.0, which is not the source licence. Share-alike.",
+      "citation": "Nakasi R. et al., Data in Brief 58 (2025), doi:10.1016/j.dib.2024.111190",
+      "n_images": 2747,
+      "n_test_images_unlabelled": 1178,
+      "n_patients": "unknown (no slide ids released)",
+      "n_negative_fields_audit": 729,
+      "n_parasite_labels_audit": 15791,
+      "sites": [
+        "UG: Mulago and Kiruddu National Referral Hospitals, Kampala"
+      ],
+      "device": "Xiaomi Redmi 8, Samsung SM-G955U, Xiaomi M2004J19C (EXIF)",
+      "smear": "thick",
+      "annotations": "boxes Trophozoite/WBC; NEG images",
+      "known_issues": [
+        "WBC missing on 476 of 2,018 positive images",
+        "label quality disputed by participants (unverified)",
+        "groups inferred as device+capture day",
+        "688 of 729 parasite-free fields are NEG images from one phone (SM-A346E) on two days in 2024; field specificity is a single-device estimate",
+        "46 duplicate annotation rows (same class, centre within 2 px) in 28 images; dropped during data preparation"
+      ]
+    },
+    {
+      "name": "Lacuna Malaria Datasets (Harvard Dataverse VEADSE), Ghana thick smears",
+      "source": "https://doi.org/10.7910/DVN/VEADSE (version 5, 2024-08-08)",
+      "kaggle_slug": "tandem03/lacuna-malaria-datasets",
+      "license": "CC BY 4.0 (Dataverse API)",
+      "citation": "Makerere AI Lab, Lacuna Malaria Datasets, Harvard Dataverse, 2023",
+      "n_images": 3045,
+      "n_patients": "unknown",
+      "sites": [
+        "GH: Princess Marie Louise Children's Hospital, Accra"
+      ],
+      "n_negative_fields_audit": 6,
+      "n_parasite_labels_audit": 360900,
+      "device": "Samsung SM-A022F, LG-H815 and others",
+      "smear": "thick",
+      "annotations": "YOLO boxes: 0 parasite, 1 WBC (model-assisted)",
+      "known_issues": [
+        "labels in EXIF-rotated frame for some phones (auto-detected)",
+        "groups inferred as device+capture day",
+        "labels are in the EXIF display frame while 2,445 of 3,045 images are EXIF-rotated: loaders that ignore the orientation tag (e.g. PIL without exif_transpose) mis-frame them",
+        "some fields of the thick set show intact red cells (thin-film-like areas); smear type per field unverified"
+      ],
+      "label_frame": "EXIF display frame"
+    },
+    {
+      "name": "NLM Malaria Screener Sudan dataset (external evaluation only)",
+      "source": "https://data.lhncbc.nlm.nih.gov/public/Malaria/MalariaScreener/SudanData.zip",
+      "kaggle_slug": "none (streamed by HTTP range requests inside the Kaggle CPU run)",
+      "license": "NLM Data License Agreement: commercial and non-commercial use and redistribution permitted with notice ('Courtesy of the U.S. National Library of Medicine') and citation",
+      "citation": "Yu H. et al., Patient-level performance evaluation of a smartphone-based malaria diagnostic application, Malaria Journal 2023, doi:10.1186/s12936-023-04446-0",
+      "archive_bytes": 49174857598,
+      "n_images_thick": 2944,
+      "n_patients": 190,
+      "n_images_usable": 2944,
+      "n_patients_usable": 190,
+      "n_patients_positive_usable": 100,
+      "n_patients_negative_usable": 90,
+      "sites": [
+        "SD-GS: Gezira Slanj",
+        "SD-SOR: Alsororab"
+      ],
+      "device": "Samsung Galaxy A10 + Olympus CX23 (per the dataset publication)",
+      "smear": "thick (thin not used)",
+      "annotations": "image-level parasite and WBC counts, WHO Level-1 microscopists",
+      "known_issues": [
+        "PCR results not in the public CSVs",
+        "44-px zero padding",
+        "archive folders are not always named {patient_id}_{slide_id}; 3 patients (41 fields) are matched by a unique image-stem fallback"
+      ]
+    },
+    {
+      "name": "UCL Giemsa-stained thick blood films (external evaluation only)",
+      "source": "https://rdr.ucl.ac.uk/articles/dataset/Giemsa_Stained_Thick_Blood_Films_for_Clinical_Microscopy_Malaria_Diagnosis_with_Deep_Neural_Networks_Dataset_/12173568/1 (figshare article 12173568)",
+      "doi": "10.5522/04/12173568.v1",
+      "version": "v1 (published 2020-05-01; record modified 2023-05-30)",
+      "kaggle_slug": "none (streamed inside a Kaggle CPU kernel)",
+      "license": "CC BY-NC-SA 4.0 (non-commercial, share-alike): used for evaluation of frozen models only; never used to train, tune or calibrate",
+      "citation": "Manescu P. et al., Giemsa Stained Thick Blood Films for Clinical Microscopy Malaria Diagnosis with Deep Neural Networks Dataset, UCL Research Data Repository 2020, doi:10.5522/04/12173568.v1 (associated article: Expert-level automated malaria diagnosis on routine blood films with deep neural networks, Am J Hematol 2020, doi:10.1002/ajh.25827)",
+      "download_date": "streamed 2026-11-21 (archive MD5s matched; cache index hash b6f8bae60224306b)",
+      "archives": [
+        {
+          "name": "samples_part.tar.gz",
+          "bytes": 153862506867,
+          "md5": "3f73a875de9710f243c62acad1b5bcc8"
+        },
+        {
+          "name": "samples_part2.tar.gz",
+          "bytes": 127912275783,
+          "md5": "bea725d2c1151a095af0487d4a5f540a"
+        },
+        {
+          "name": "FASTMAL_THICK_FILMS.zip",
+          "bytes": 2698952967,
+          "md5": "5030eac34faaec9f70e184112ab920f4"
+        },
+        {
+          "name": "tbf_samples_parasite_count.csv",
+          "bytes": 5154,
+          "md5": "5f0f6c883bbe098254639e5d87b6f25e"
+        }
+      ],
+      "sha256": "not computed (archives streamed, 282 GB); integrity = the repository's MD5, verified while streaming",
+      "n_samples_count_file": 299,
+      "n_samples_count_file_positive": 160,
+      "n_samples_count_file_negative": 139,
+      "n_clusters_base_id_count_file": 295,
+      "n_sample_folders_in_archives": 242,
+      "n_samples_evaluated": 209,
+      "n_samples_evaluated_positive": 71,
+      "n_samples_evaluated_negative": 138,
+      "n_clusters_base_id_evaluated": 205,
+      "n_patients": "unknown (sample ids ddmmyy-nn, not patient ids)",
+      "n_images": "100 fields per sample folder (FieldPos100-199; 13 folders hold 72-99); kept: FieldPos divisible by 5, 4,165 fields of the 209 evaluated samples (201 with 20, 8 with 15-19); 239 annotated fields in FASTMAL_THICK_FILMS.zip (13 slides)",
+      "sites": [
+        "University College Hospital, Ibadan, Nigeria (children; Childhood Malaria Research Group). Site as stated in the associated article, doi:10.1002/ajh.25827"
+      ],
+      "device": "Olympus BX63, 100x/1.4 NA objective, PCO Edge 5.5c colour camera, Prior motorised stage (per record); extended depth of field from 14 focal planes; microscope camera, not a phone",
+      "magnification": "100x/1.4 NA; fields 2,560 x 2,160 px = 166 x 142 um (0.065 um/px)",
+      "smear": "thick (Giemsa)",
+      "annotations": "per-sample manual parasite and WBC counts (count 0 = negative); bounding boxes (x, y = top-left corner, verified on the images) for parasites and WBCs on 239 fields, three annotators, with IGNORE, crowd and background regions",
+      "known_issues": [
+        "the archives and the count file only partly overlap: 242 sample folders, 209 with a count row; 33 folders (Oct 2017-Apr 2018) have no row and are not used; 90 count rows have no folder (89 positive, 1 negative; 77 dated 2019, 12 in 2018, 1 in 2017). The record has one version and four files, so those 90 samples are not published",
+        "13 sample ids in the count file carry a repeat suffix (r1-r3); two bases look like follow-up samples with falling counts: inference rule for clusters = sample id without the suffix (295 clusters in the count file, 205 among the evaluated samples)",
+        "each sample folder ships the authors' model output (predicted_simple_*.json): ignored",
+        "no eyepiece circle: cache scale fixed by the WBC box rule 71.7 / 125.0 = 0.5736",
+        "species not confirmed per sample (the record describes counting P. falciparum)",
+        "the figshare storage rejects HTTP HEAD: GET with Range only"
+      ]
+    }
+  ],
+  "data_build": {
+    "version": "v2",
+    "prep_rev": 2,
+    "cache_index_hash": "80b2c54a60658fea",
+    "split_hashes": {
+      "pooled": "42dbdcd075d11326",
+      "loso_BD": "131d27c4e139d007",
+      "loso_UG": "dd5fcb72518325aa",
+      "loso_GH": "4c6489da5cc899da"
+    }
+  }
+}

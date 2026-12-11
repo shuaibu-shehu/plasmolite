@@ -1,0 +1,218 @@
+# PlasmoLite pipeline configuration (single source of truth; embedded verbatim into the Kaggle notebook).
+# Research prototype, not a medical device. Change numbers here (with evidence), never inside code.
+
+project: plasmolite
+data:
+  version: v2                      # bump to rebuild cache/splits (splits are never silently regenerated)
+  prep_rev: 2                      # bump when harmonisation / label mapping / grouping code changes (part of every run key)
+  frame_qc:                        # label-geometry gate: labels must lie inside the microscope field of view
+    enforce: true                  # stop data preparation on a violation (before the cache is built)
+    min_inside: 0.95               # per source and per source/device/orientation cell with >= min_labels labels
+    min_labels: 200
+  sources: [nlm_pf, nlm_pv, nlm_u, lacuna_ug, lacuna_gh]
+  kaggle_datasets:                 # attached to the notebook (kernel-metadata.json "dataset_sources")
+    - prasannajagannath/nih-thick-blood-smear-dataset   # NLM Bangladesh: Pf 150 + Pv 150 + uninfected 50 patients (CC BY per ReadMe)
+    - rajsahu2004/lacuna-malaria-detection-dataset      # Zindi Lacuna, Uganda (source licence CC BY-SA 4.0 per Zindi rules)
+    - tandem03/lacuna-malaria-datasets                  # Harvard Dataverse VEADSE mirror, Ghana thick (CC BY 4.0)
+  target_fov_px: 1400              # field-of-view diameter after normalisation (parasites ~20-25 px)
+  jpeg_quality: 90
+  group_mode: device_day           # leakage groups for sources without slide ids
+  splits:
+    seed: 20261110
+    pooled_ratios: [0.7, 0.1, 0.2]
+    val_frac: 0.15
+    commission_frac: 0.3
+    loso_sites: [BD, UG, GH]
+  external:
+    sudan:                         # NLM Malaria Screener Sudan (2 hospitals, 190 patients, expert counts): evaluation only
+      enabled: true
+      version: v2                  # bump when ingest logic changes; forces re-ingest and targeted re-evaluation
+      url: https://data.lhncbc.nlm.nih.gov/public/Malaria/MalariaScreener/SudanData.zip
+      max_images: 0                # 0 = all 2,944 thick images (streamed by HTTP range requests, ~38 GB transfer)
+    ucl:                           # UCL thick films, Manescu et al. 2020 (doi:10.5522/04/12173568.v1), CC BY-NC-SA 4.0:
+      enabled: true                # EVALUATION ONLY of frozen runs; never training, tuning or calibration
+      version: v1                  # bump when ingest logic changes
+      csv: {url: "https://ndownloader.figshare.com/files/22404948", size: 5154, md5: 5f0f6c883bbe098254639e5d87b6f25e}
+      archives:                    # streamed once (GET only; the storage rejects HEAD); MD5 = the repository's
+        - {name: samples_part.tar.gz, url: "https://ndownloader.figshare.com/files/22407444", size: 153862506867,
+           md5: 3f73a875de9710f243c62acad1b5bcc8}
+        - {name: samples_part2.tar.gz, url: "https://ndownloader.figshare.com/files/22414512", size: 127912275783,
+           md5: bea725d2c1151a095af0487d4a5f540a}
+      annotated: {url: "https://ndownloader.figshare.com/files/22404945", size: 2698952967,
+                  md5: 5030eac34faaec9f70e184112ab920f4}   # members read by range requests, each CRC-checked
+      keep_every: 5                # keep FieldPos numbers divisible by 5: 20 of the 100 fields per sample
+      scale: 0.5736                # cache px per UCL px = 71.7 / 125.0 (median WBC box: pooled training / UCL)
+      wbc_median_px: 125.0         # re-measured from the annotation files at ingest; a different value stops the ingest
+      max_samples: 0               # 0 = all samples (a small number only for tests)
+
+experiments:
+  # --- ours: trained from scratch (no third-party weights in the shipped model) ---
+  - id: E1_heatnet_s
+    kind: heatnet
+    model: {name: heatnet_s, species: true}
+    train: {epochs: 30, input_scale: 0.75}
+    splits: [pooled, loso_BD, loso_UG, loso_GH]
+    seeds: [0]
+    seeds_by_split: {pooled: [0, 1, 2], loso_GH: [0, 1, 2], loso_BD: [0, 1, 2]}
+    export: true
+    robustness: true
+  - id: E2_heatnet_xs
+    kind: heatnet
+    model: {name: heatnet_xs, species: true}
+    train: {epochs: 30, input_scale: 0.75}
+    splits: [pooled]
+    seeds: [0]
+    export: true
+  # --- init ablation on an identical architecture (timm MobileNetV4-conv-small backbone, Apache-2.0 weights) ---
+  - id: A1_mnv4_scratch
+    kind: heatnet
+    model: {name: timm, backbone: mobilenetv4_conv_small, pretrained: false, species: true}
+    train: {epochs: 30, input_scale: 0.75, lr: 0.002}
+    splits: [pooled, loso_GH]
+    seeds: [0, 1, 2]
+  - id: A2_mnv4_imagenet
+    kind: heatnet
+    model: {name: timm, backbone: mobilenetv4_conv_small, pretrained: true, species: true}
+    train: {epochs: 30, input_scale: 0.75, lr: 0.001}
+    splits: [pooled, loso_GH]
+    seeds: [0, 1, 2]
+    needs_internet: true
+  # A2 at A1's learning rate: with A1, scratch vs ImageNet at a matched learning rate
+  - id: A2_mnv4_imagenet_lr002
+    kind: heatnet
+    model: {name: timm, backbone: mobilenetv4_conv_small, pretrained: true, species: true}
+    train: {epochs: 30, input_scale: 0.75, lr: 0.002}
+    splits: [pooled]
+    seeds: [0, 1, 2]
+    needs_internet: true
+  # --- pretrained baselines, fine-tuned on identical splits (labelled baselines; never shipped) ---
+  - id: B1_yolo26n
+    kind: yolo
+    weights: yolo26n.pt            # Ultralytics, AGPL-3.0: baseline only
+    package: ultralytics==8.4.208
+    train: {epochs: 30, imgsz: 640, batch: 32, input_scale: 0.75}
+    splits: [pooled, loso_BD, loso_UG, loso_GH]
+    seeds: [0]
+    seeds_by_split: {pooled: [0, 1, 2], loso_GH: [0, 1, 2], loso_BD: [0, 1, 2]}
+    needs_internet: true
+  - id: B2_rfdetr_nano
+    kind: rfdetr
+    variant: nano                  # RF-DETR N: Apache-2.0 code and weights (Atto/Femto/Pico are PML 1.0: not used)
+    package: "rfdetr[train,loggers]==1.12.0"   # the train extras are required
+    train: {epochs: 30, batch: 8, grad_accum: 2, input_scale: 0.75, resolution: 576}  # must be a multiple of 32
+    splits: [pooled, loso_BD, loso_GH]   # each > 3 GPU-h; resumable
+    seeds: [0]
+    seeds_by_split: {pooled: [0, 1, 2], loso_GH: [0, 1, 2], loso_BD: [0, 1, 2]}
+    needs_internet: true
+    enabled: true
+
+  # --- training ablations (one seed unless stated) ---
+  # Calibration-method and quality-gate ablations need no GPU: `make reproduce` recomputes them from saved predictions (tools/run_analysis.py).
+  - id: ABL_scale050
+    kind: heatnet
+    model: {name: heatnet_s, species: true}
+    train: {epochs: 30, input_scale: 0.5}
+    splits: [pooled]
+    seeds: [0, 1, 2]
+    enabled: true
+  - id: ABL_scale100
+    kind: heatnet
+    model: {name: heatnet_s, species: true}
+    train: {epochs: 30, input_scale: 1.0}
+    splits: [pooled]
+    seeds: [0]
+    enabled: true
+  - id: ABL_no_stain_colour
+    kind: heatnet
+    model: {name: heatnet_s, species: true}
+    train: {epochs: 30, aug: {geometric: true, photometric: true, color: false, stain: false, blur: 0.3, noise: 0.3}}
+    splits: [pooled]
+    seeds: [0]
+    enabled: true
+  - id: ABL_no_white_balance
+    kind: heatnet
+    model: {name: heatnet_s, species: true}
+    train: {epochs: 30, wb: false}
+    splits: [pooled]
+    seeds: [0, 1, 2]
+    enabled: true
+
+  # --- Bangladesh held out, trained without Ghana (Uganda only) ---
+  - id: E1_heatnet_s_noGH
+    kind: heatnet
+    model: {name: heatnet_s, species: true}
+    train: {epochs: 30, input_scale: 0.75, exclude_sites: [GH]}
+    splits: [loso_BD]
+    seeds: [0, 1, 2]
+  - id: B1_yolo26n_noGH
+    kind: yolo
+    weights: yolo26n.pt            # Ultralytics, AGPL-3.0: baseline only
+    package: ultralytics==8.4.208
+    train: {epochs: 30, imgsz: 640, batch: 32, input_scale: 0.75, exclude_sites: [GH]}
+    splits: [loso_BD]
+    seeds: [0, 1, 2]
+    needs_internet: true
+  # --- second stage: a small CNN re-scores a crop around every parasite candidate of a frozen HeatNet-S
+  - id: C1_cascade_s
+    kind: cascade
+    parent: E1_heatnet_s
+    model: {name: verifier, width: 1.0}
+    train: {epochs: 12, floor: 0.10, crop: 48}
+    splits: [pooled, loso_GH]
+    seeds: [0, 1, 2]
+    enabled: true
+  # --- the same second stage on the Uganda-only HeatNet-S (it inherits the parent's exclude_sites)
+  - id: C1_cascade_s_noGH
+    kind: cascade
+    parent: E1_heatnet_s_noGH
+    model: {name: verifier, width: 1.0}
+    train: {epochs: 12, floor: 0.10, crop: 48}
+    splits: [loso_BD]
+    seeds: [0, 1, 2]
+
+eval:
+  analysis:                        # fitted on validation, then frozen (see eval/analyze.py)
+    calibration: platt             # slope + intercept, fitted on detections with raw probability >= cal_floor
+    cal_floor: 0.05                # common candidate set for calibration and ECE (equal-width bins)
+    thr_rule: macro_f1             # object threshold maximises the mean per-site F1 on validation
+    spec_target: 0.95              # validation specificity targeted by the field rule k and the slide threshold tau
+    tau_rule: noise_floor          # tau from parasite-free validation fields (simulated negative slides)
+    tau_fields: 15                 # fields per simulated negative slide
+    count: hard
+    min_wbc: 100
+    use_ci: true
+    n_boot: 2000
+  robustness:
+    max_fields: 400
+    corruptions:
+      defocus: [1.0, 2.0, 3.0]
+      illumination: [0.3, 0.6]
+      hue: [0.25, 0.5]
+      jpeg: [50, 30, 15]
+      noise: [8, 16, 24]
+      lowres: [0.66, 0.5, 0.33]
+  commissioning:                   # re-estimate the false-positive floor from K parasite-free local fields
+    k: [0, 15, 30, 60]             # K = 0 is the frozen development threshold; 15 fields ~ one negative control slide
+    draws: 5
+
+export:
+  input_hw: [1056, 1056]           # fixed export size (FOV 1400 px x input_scale 0.75, padded to /32)
+  opset: 17
+  calib_fields: 64
+  calibration: minmax              # memory-constant; percentile is capped at 8 fields (see export.py)
+  onnxconverter_common: onnxconverter-common==1.16.0  # fp16 export (MIT); fp16 is the deployed model
+  parity_fields: 32
+  onnxruntime: onnxruntime==1.31.1 # not in the Kaggle image; same version as local tests
+
+runtime:
+  session_budget_h: 11.3           # stop new work and save before Kaggle's 12 h limit
+  deadline_margin_min: 20
+  gpus: auto                       # auto = all visible GPUs (Kaggle T4 x2 -> two independent runs in parallel)
+  require_gpu: T4
+  workers: 3
+  copy_data: false               # read caches in place from attached inputs (smaller outputs)
+  smoke_minutes: 4
+  mini:                            # mode "mini": every stage of every run on a tiny subset (end-to-end check on Kaggle)
+    epochs: 1
+    max_train_fields: 240
+    max_eval_fields: 150           # ~50 per site: enough parasite-free validation fields for tau and k
